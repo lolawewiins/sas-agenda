@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wewiins — Maquettes</title>
+<meta name="description" content="Maquettes interactives Wewiins : application grand public et espace pro.">
+<style>
+  :root{--navy:#25244F;--pink:#E6396A;--teal:#1FB6A6;--yellow:#FFCE35;--mut:#8E8CA3;--line:#ECEAF2;}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Carlito','Segoe UI','Helvetica Neue',Arial,sans-serif;}
+  body{background:#FAFAFA;color:var(--navy);min-height:100vh;}
+  .wrap{max-width:960px;margin:0 auto;padding:56px 24px 60px;}
+  .logo{font-size:30px;font-weight:700;letter-spacing:-.5px;}
+  .logo b{color:var(--pink);}
+  .tag{color:var(--teal);font-weight:700;font-size:15px;margin-top:4px;}
+  .h1{font-size:34px;font-weight:700;margin:34px 0 8px;line-height:1.15;}
+  .lead{font-size:16px;color:var(--mut);max-width:620px;line-height:1.6;margin-bottom:40px;}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;}
+  @media(max-width:720px){.grid{grid-template-columns:1fr;}}
+  .card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:26px;text-decoration:none;color:inherit;display:flex;flex-direction:column;box-shadow:0 6px 24px rgba(37,36,79,.05);transition:transform .15s,box-shadow .15s;}
+  .card:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(37,36,79,.1);}
+  .ico{width:56px;height:56px;border-radius:17px;display:flex;align-items:center;justify-content:center;margin-bottom:18px;}
+  .ico svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+  .ctitle{font-size:20px;font-weight:700;}
+  .cdesc{font-size:14px;color:var(--mut);margin:8px 0 18px;line-height:1.55;flex:1;}
+  .go{color:var(--pink);font-weight:700;font-size:15px;display:flex;align-items:center;gap:6px;}
+  .foot{margin-top:44px;font-size:13px;color:var(--mut);}
+</style></head>
+<body>
+<div class="wrap">
+  <div class="logo">we<b>w</b>iins</div>
+  <div class="tag">Sortons mieux, sortons plus !</div>
+
+  <div class="h1">Maquettes interactives</div>
+  <div class="lead">Prototypes cliquables de l'application Wewiins. Sélectionne une démo pour l'explorer — tout est interactif (votes, feuilles modales, calendrier…).</div>
+
+  <div class="grid">
+    <a class="card" href="app.html">
+      <div class="ico" style="background:#FCE2EA;color:#E6396A;"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="3"/><path d="M10 6h4"/></svg></div>
+      <div class="ctitle">Application grand public</div>
+      <div class="cdesc">Création d'une sortie à la carte (modèles + rubriques), puis page d'organisation interactive : votes, participants, cadeau, covoiturage, to-do…</div>
+      <div class="go">Ouvrir la démo →</div>
+    </a>
+    <a class="card" href="pro-horaire.html">
+      <div class="ico" style="background:#DCF3EC;color:#1FB6A6;"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 9h16M8 3v4M16 3v4"/></svg></div>
+      <div class="ctitle">Espace pro — Horaires</div>
+      <div class="cdesc">Configuration d'une activité côté professionnel : pop-up « Horaire » avec jours récurrents ou calendrier (date unique ou plage) et récap des disponibilités.</div>
+      <div class="go">Ouvrir la démo →</div>
+    </a>
+  </div>
+
+  <div class="foot">Maquettes de démonstration · non contractuelles.</div>
+</div>
+</body></html>

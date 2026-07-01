@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wewiins Pro — Horaire</title>
+<style>
+  :root{--navy:#25244F;--pink:#E6396A;--teal:#1FB6A6;--mut:#8E8CA3;--line:#E4E5EE;--field:#F4F5F9;--lav:#EEF0FB;}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Carlito','Segoe UI','DejaVu Sans',sans-serif;}
+  body{background:#F6F7F9;color:var(--navy);}
+  .app{display:flex;min-height:100vh;}
+  svg.ic{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block;}
+  /* sidebar */
+  .side{width:230px;background:var(--navy);color:#fff;padding:22px 16px;display:flex;flex-direction:column;flex-shrink:0;}
+  .logo{font-size:22px;font-weight:700;margin:4px 8px 26px;letter-spacing:-.5px;}
+  .logo b{color:var(--pink);}
+  .nav a{display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:11px;color:#C9C7DE;font-size:14px;font-weight:600;margin-bottom:4px;text-decoration:none;}
+  .nav a svg{width:19px;height:19px;}
+  .nav a.on{background:#fff;color:var(--navy);}
+  .side .bottom{margin-top:auto;}
+  .side .bottom a{color:#A9A7C4;font-size:13px;display:flex;align-items:center;gap:10px;padding:11px 13px;text-decoration:none;}
+  .side .bottom a svg{width:18px;height:18px;}
+  /* main */
+  .main{flex:1;padding:30px 38px;overflow:auto;}
+  .ptitle{font-size:24px;font-weight:700;margin-bottom:4px;}
+  .pcrumb{font-size:13px;color:var(--mut);margin-bottom:26px;}
+  .row{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:20px;}
+  .f{display:flex;flex-direction:column;}
+  .f .lab{font-size:12.5px;color:var(--navy);font-weight:600;margin-bottom:7px;}
+  .f .lab .req{color:var(--pink);}
+  .f .lab .i{display:inline-flex;width:15px;height:15px;border:1px solid #C7C9D6;border-radius:50%;color:#A9ABBA;font-size:10px;align-items:center;justify-content:center;margin-left:5px;vertical-align:1px;}
+  .stepper{display:flex;align-items:center;background:var(--field);border:1px solid var(--line);border-radius:11px;height:46px;width:150px;justify-content:space-between;padding:0 6px;}
+  .stepper button{width:30px;height:30px;border:none;background:#fff;border-radius:8px;font-size:17px;color:var(--navy);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06);}
+  .stepper span{font-weight:600;font-size:15px;}
+  .sel{display:flex;align-items:center;justify-content:space-between;background:var(--field);border:1px solid var(--line);border-radius:11px;height:46px;width:210px;padding:0 14px;font-size:14px;font-weight:600;}
+  .sel svg{width:16px;height:16px;color:var(--mut);}
+  .inline-note{font-size:13px;color:var(--mut);align-self:center;max-width:260px;}
+  .sec{font-size:19px;font-weight:700;margin:30px 0 4px;}
+  .secline{height:1px;background:var(--line);margin-bottom:20px;}
+  .sechead{display:flex;align-items:center;justify-content:space-between;}
+  .addlink{color:var(--pink);font-weight:700;font-size:14px;cursor:pointer;}
+  .dispo{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;max-width:520px;cursor:pointer;}
+  .dispo .d1{font-size:15px;font-weight:700;}
+  .dispo .d2{font-size:13px;color:var(--mut);margin-top:3px;}
+  .field-in{background:var(--field);border:1px solid var(--line);border-radius:11px;height:46px;width:260px;padding:0 14px;font-size:14px;display:flex;align-items:center;color:var(--navy);}
+  /* overlay + modal */
+  .overlay{position:fixed;inset:0;background:rgba(20,19,46,.5);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px;}
+  .modal{background:#fff;border-radius:18px;width:560px;max-width:100%;max-height:92vh;overflow-y:auto;padding:26px 28px;box-shadow:0 20px 60px rgba(0,0,0,.3);}
+  .mhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+  .mtitle{font-size:21px;font-weight:700;}
+  .mx{color:var(--mut);cursor:pointer;}.mx svg{width:22px;height:22px;}
+  .mlab{font-size:14.5px;font-weight:700;margin:18px 0 11px;}
+  .mlab:first-of-type{margin-top:0;}
+  .msub{font-size:13px;color:var(--mut);margin:-8px 0 18px;line-height:1.4;}
+  .seg{display:flex;gap:8px;background:var(--field);border-radius:12px;padding:5px;margin-bottom:20px;}
+  .seg .s{flex:1;text-align:center;padding:10px;border-radius:9px;font-size:14px;font-weight:700;color:var(--mut);cursor:pointer;}
+  .seg .s.on{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(0,0,0,.08);}
+  .days{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:22px;}
+  .day{border:1.5px solid var(--line);border-radius:11px;padding:11px 0;width:64px;text-align:center;font-size:14px;font-weight:700;color:var(--navy);cursor:pointer;background:#fff;}
+  .day.on{background:var(--teal);border-color:var(--teal);color:#fff;}
+  /* calendar */
+  .cal{margin-bottom:22px;}
+  .calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+  .calhead .m{font-size:16px;font-weight:700;text-transform:capitalize;}
+  .calhead button{width:34px;height:34px;border:1px solid var(--line);background:#fff;border-radius:9px;cursor:pointer;color:var(--navy);display:flex;align-items:center;justify-content:center;}
+  .calhead button svg{width:17px;height:17px;}
+  .calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;}
+  .cwd{text-align:center;font-size:12px;font-weight:700;color:var(--mut);padding:4px 0;}
+  .cday{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;border-radius:10px;cursor:pointer;color:var(--navy);border:1.5px solid transparent;}
+  .cday:hover{background:var(--field);}
+  .cday.empty{cursor:default;}
+  .cday.on{background:var(--teal);color:#fff;}
+  .cday.range{background:#D9F2EA;color:#0F6E56;}
+  .calhint{font-size:12px;color:var(--mut);margin-top:10px;}
+  /* time */
+  .trow{display:flex;gap:18px;margin-bottom:18px;}
+  .tcol{flex:1;}
+  .tcol .l{font-size:14px;font-weight:600;margin-bottom:8px;}
+  .tin{position:relative;}
+  .tin input{width:100%;height:48px;border:1px solid var(--line);border-radius:11px;padding:0 48px 0 14px;font-size:15px;color:var(--navy);background:#fff;}
+  .tin input:focus{outline:none;border-color:var(--teal);}
+  .tin .cic{position:absolute;right:6px;top:6px;width:36px;height:36px;background:var(--lav);border-radius:9px;display:flex;align-items:center;justify-content:center;color:#7C7FB5;}
+  .tin .cic svg{width:18px;height:18px;}
+  .pausetitle{font-size:14.5px;font-weight:700;margin:4px 0 12px;}
+  .gen{margin-top:24px;}
+  .gen .gl{font-size:15px;font-weight:700;margin-bottom:12px;}
+  .slots{display:flex;gap:10px;flex-wrap:wrap;}
+  .slot{background:var(--field);border-radius:11px;padding:11px 16px;font-size:14px;font-weight:600;color:var(--navy);}
+  .rangebox{background:var(--field);border-radius:11px;padding:12px 14px;font-size:14px;font-weight:600;color:var(--navy);margin:14px 0 4px;}
+  .rangebox .pin{color:var(--teal);font-weight:700;}
+  .addper{width:100%;border:1.5px dashed var(--teal);background:#fff;color:var(--teal);border-radius:11px;height:46px;font-weight:700;font-size:14px;cursor:pointer;margin-top:18px;}
+  .recap{margin-top:22px;}
+  .recap .rl{font-size:15px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;}
+  .recap .rl .cnt{font-size:12px;color:var(--teal);}
+  .peritem{border:1px solid var(--line);border-radius:13px;padding:13px 14px;margin-bottom:10px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
+  .peritem .ptag{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:7px;margin-bottom:6px;}
+  .peritem .ptag.rec{background:#E7E5F7;color:#5A4FC4;}
+  .peritem .ptag.dat{background:#DCF3EC;color:#0F6E56;}
+  .peritem .pd{font-size:14.5px;font-weight:700;color:var(--navy);}
+  .peritem .ph{font-size:13px;color:var(--mut);margin-top:3px;}
+  .peritem .pchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px;}
+  .peritem .pc{background:var(--field);border-radius:8px;padding:5px 9px;font-size:12px;font-weight:600;color:var(--navy);}
+  .peritem .del{color:var(--mut);cursor:pointer;flex-shrink:0;}
+  .peritem .del svg{width:18px;height:18px;stroke:currentColor;}
+  .emptyrec{font-size:13px;color:var(--mut);text-align:center;padding:16px;background:var(--field);border-radius:11px;}
+  .save{margin-top:26px;width:100%;border:none;background:var(--pink);color:#fff;border-radius:12px;height:50px;font-size:15px;font-weight:700;cursor:pointer;}
+  .open-again{position:fixed;bottom:20px;right:24px;background:var(--navy);color:#fff;border:none;border-radius:12px;padding:13px 18px;font-weight:700;cursor:pointer;display:none;z-index:40;}
+</style></head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="logo">we<b>w</b>iins</div>
+    <nav class="nav">
+      <a><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Tableau de bord</a>
+      <a><svg class="ic" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Statistiques</a>
+      <a><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 9h16M8 3v4M16 3v4"/></svg>Réservations</a>
+      <a class="on"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2l4-4"/></svg>Activités</a>
+      <a><svg class="ic" viewBox="0 0 24 24"><path d="M4 8l8-4l8 4v8l-8 4l-8-4z"/><path d="M9 11h6"/></svg>Promotions</a>
+      <a><svg class="ic" viewBox="0 0 24 24"><path d="M12 4l2.6 5.3l5.9 .9l-4.3 4.1l1 5.8L12 17.5L6.8 19.2l1-5.8L3.5 10.2l5.9-.9z"/></svg>Avis</a>
+      <a><svg class="ic" viewBox="0 0 24 24"><path d="M18 9a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>Notifications</a>
+    </nav>
+    <div class="bottom"><a><svg class="ic" viewBox="0 0 24 24"><path d="M9 5H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4M16 17l5-5l-5-5M21 12H9"/></svg>Se déconnecter</a></div>
+  </aside>
+
+  <main class="main">
+    <div class="ptitle">Karting SpeedZone</div>
+    <div class="pcrumb">Activités &rsaquo; Modifier l'activité</div>
+
+    <div class="row">
+      <div class="f"><span class="lab">Âge minimum<span class="req">*</span></span><div class="stepper"><button>−</button><span>13</span><button>+</button></div></div>
+      <div class="f"><span class="lab">Âge maximum</span><div class="stepper"><button>−</button><span>99</span><button>+</button></div></div>
+      <div class="f"><span class="lab">Âge max. des enfants<span class="i">i</span></span><div class="stepper"><button>−</button><span>15</span><button>+</button></div></div>
+    </div>
+    <div class="row">
+      <div class="f"><span class="lab">Confirmation des réservations<span class="req">*</span><span class="i">i</span></span><div class="sel">Manuelle<svg class="ic" viewBox="0 0 24 24"><path d="M6 9l6 6l6-6"/></svg></div></div>
+      <div class="f"><span class="lab">Enfants autorisés si accompagné d'un adulte</span><div class="sel">Oui<svg class="ic" viewBox="0 0 24 24"><path d="M6 9l6 6l6-6"/></svg></div></div>
+      <div class="f"><span class="lab">Type de réservation</span><div class="sel">Par créneau<svg class="ic" viewBox="0 0 24 24"><path d="M6 9l6 6l6-6"/></svg></div></div>
+    </div>
+    <div class="row">
+      <div class="f"><span class="lab">Politique de remb. (en jour)<span class="req">*</span><span class="i">i</span></span><div class="stepper"><button>−</button><span>1</span><button>+</button></div></div>
+    </div>
+
+    <div class="sec">Horaire</div><div class="secline"></div>
+    <div class="sechead" style="margin-bottom:14px;"><span style="font-size:14px;font-weight:700;">Disponibilités<span class="req" style="color:var(--pink)">*</span></span><span class="addlink" onclick="openModal()">＋ Ajouter une horaire</span></div>
+    <div class="dispo" onclick="openModal()"><div class="d1">Lundi · Mardi · Mercredi · Jeudi · Vendredi</div><div class="d2">08:00 - 18:00</div></div>
+
+    <div class="sec">Localisation</div><div class="secline"></div>
+    <div class="row">
+      <div class="f"><span class="lab">Pays / région<span class="req">*</span></span><div class="field-in">France</div></div>
+      <div class="f"><span class="lab">Adresse<span class="req">*</span></span><div class="field-in">Bordeaux</div></div>
+    </div>
+    <div class="row">
+      <div class="f"><span class="lab">Code postal<span class="req">*</span></span><div class="field-in" style="width:160px">33000</div></div>
+      <div class="f"><span class="lab">Ville<span class="req">*</span></span><div class="field-in">Bordeaux</div></div>
+    </div>
+  </main>
+</div>
+
+<button class="open-again" id="reopen" onclick="openModal()">Rouvrir le pop-up</button>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="mhead"><div class="mtitle">Horaire disponibilité de l'activité</div><div class="mx" onclick="closeModal()"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div></div>
+    <div class="msub">Configure une disponibilité, puis ajoute-la. Tu peux en empiler plusieurs (récurrentes et/ou par dates).</div>
+
+    <div class="mlab">1 · Type de disponibilité</div>
+    <div class="seg">
+      <div class="s on" id="seg_rec" onclick="setMode('rec')">Jours récurrents</div>
+      <div class="s" id="seg_dat" onclick="setMode('dat')">Dates précises</div>
+    </div>
+
+    <div id="recblock">
+      <div class="mlab">2 · Jours concernés</div>
+      <div class="days" id="days"></div>
+    </div>
+
+    <div id="datblock" style="display:none">
+      <div class="mlab">2 · Dates concernées</div>
+      <div class="cal">
+        <div class="calhead">
+          <button onclick="moveMonth(-1)"><svg class="ic" viewBox="0 0 24 24"><path d="M15 6l-6 6l6 6"/></svg></button>
+          <div class="m" id="calmonth"></div>
+          <button onclick="moveMonth(1)"><svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6l-6 6"/></svg></button>
+        </div>
+        <div class="calgrid" id="calwd"></div>
+        <div class="calgrid" id="calgrid" style="margin-top:6px"></div>
+        <div class="calhint" id="calhint"></div>
+      </div>
+      <div class="rangebox" id="rangebox"></div>
+    </div>
+
+    <div class="mlab">3 · Horaires de cette disponibilité</div>
+    <div class="trow">
+      <div class="tcol"><div class="l">De</div><div class="tin"><input type="text" inputmode="numeric" id="t_from" value="11:00" onchange="genSlots()"><div class="cic"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 9h16M8 3v4M16 3v4"/></svg></div></div></div>
+      <div class="tcol"><div class="l">À</div><div class="tin"><input type="text" inputmode="numeric" id="t_to" value="19:00" onchange="genSlots()"><div class="cic"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 9h16M8 3v4M16 3v4"/></svg></div></div></div>
+    </div>
+    <div class="pausetitle">Horaire de pause</div>
+    <div class="trow">
+      <div class="tcol"><div class="l">De</div><div class="tin"><input type="text" inputmode="numeric" id="p_from" value="12:00" onchange="genSlots()"><div class="cic"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 9h16M8 3v4M16 3v4"/></svg></div></div></div>
+      <div class="tcol"><div class="l">À</div><div class="tin"><input type="text" inputmode="numeric" id="p_to" value="13:00" onchange="genSlots()"><div class="cic"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 9h16M8 3v4M16 3v4"/></svg></div></div></div>
+    </div>
+
+    <div class="gen">
+      <div class="gl">Créneaux qui seront générés :</div>
+      <div class="slots" id="slots"></div>
+    </div>
+
+    <div id="addrecap">
+      <button class="addper" onclick="addPeriod()">＋ Ajouter cette disponibilité</button>
+      <div class="recap">
+        <div class="rl">Disponibilités programmées <span class="cnt" id="percnt"></span></div>
+        <div id="periods"></div>
+      </div>
+    </div>
+
+    <button class="save" onclick="closeModal()">Enregistrer l'horaire</button>
+  </div>
+</div>
+
+<script>
+const DAYS=['Lun.','Mar.','Mer.','Jeu.','Ven.','Sam.','Dim.'];
+let daySel=new Set([2,5,6]); // Mer Sam Dim
+let mode='rec';
+let calY=2026, calM=8; // sept 2026 (0-index)
+const MONTHS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const SM=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+let rs=null, re=null; // début / fin de plage : {y,m,d}
+let periods=[
+  {type:'rec', days:[0,1,2,3,4], from:'08:00', to:'18:00', pf:'12:00', pt:'13:00'},
+  {type:'dat', s:{y:2026,m:8,d:1}, e:{y:2026,m:11,d:12}, from:'11:00', to:'19:00', pf:'12:00', pt:'13:00'},
+  {type:'dat', s:{y:2027,m:0,d:1}, e:{y:2027,m:5,d:20},  from:'09:00', to:'18:00', pf:'12:00', pt:'14:00'},
+  {type:'dat', s:{y:2026,m:6,d:14}, e:null, from:'10:00', to:'23:00', pf:'13:00', pt:'14:00'},
+];
+function key(o){return o.y*10000+o.m*100+o.d;}
+function fmt(o){return o.d+' '+SM[o.m]+(o.y!==2026?' '+o.y:'');}
+
+function renderDays(){document.getElementById('days').innerHTML=DAYS.map((d,i)=>`<div class="day ${daySel.has(i)?'on':''}" onclick="toggleDay(${i})">${d}</div>`).join('');}
+function toggleDay(i){daySel.has(i)?daySel.delete(i):daySel.add(i);renderDays();}
+function setMode(m){mode=m;
+  document.getElementById('seg_rec').classList.toggle('on',m==='rec');
+  document.getElementById('seg_dat').classList.toggle('on',m==='dat');
+  document.getElementById('recblock').style.display=m==='rec'?'block':'none';
+  document.getElementById('datblock').style.display=m==='dat'?'block':'none';
+}
+
+function renderCal(){
+  document.getElementById('calmonth').textContent=MONTHS[calM]+' '+calY;
+  document.getElementById('calwd').innerHTML=['L','M','M','J','V','S','D'].map(d=>`<div class="cwd">${d}</div>`).join('');
+  const first=new Date(calY,calM,1);let off=(first.getDay()+6)%7; // lundi en premier
+  const ndays=new Date(calY,calM+1,0).getDate();
+  const sK=rs?key(rs):null, eK=re?key(re):null;
+  let h='';for(let i=0;i<off;i++)h+='<div class="cday empty"></div>';
+  for(let d=1;d<=ndays;d++){
+    const k=calY*10000+calM*100+d; let cls='';
+    if(sK&&(k===sK||k===eK))cls='on';
+    else if(sK&&eK&&k>sK&&k<eK)cls='range';
+    h+=`<div class="cday ${cls}" onclick="pick(${d})">${d}</div>`;
+  }
+  document.getElementById('calgrid').innerHTML=h;
+  document.getElementById('calhint').textContent='Clique une date pour un créneau unique, ou une date de début puis de fin pour une plage (multi-mois possible).';
+  renderRange();
+}
+function pick(d){
+  const o={y:calY,m:calM,d};
+  if(!rs||(rs&&re)){rs=o;re=null;}
+  else{ if(key(o)===key(rs)){re=null;} else if(key(o)>key(rs)){re=o;} else {re=rs;rs=o;} }
+  renderCal();
+}
+function renderRange(){
+  const box=document.getElementById('rangebox');box.style.color='';
+  if(rs&&re)box.innerHTML=`<span class="pin">▸</span> Plage : <b>${fmt(rs)} → ${fmt(re)}</b>`;
+  else if(rs)box.innerHTML=`<span class="pin">▸</span> Date : <b>${fmt(rs)}</b> <span style="color:var(--mut);font-weight:400">— clique une 2ᵉ date pour une plage, ou ajoute telle quelle</span>`;
+  else box.innerHTML=`<span class="pin">▸</span> Clique une date (créneau unique), ou une date de début puis de fin (plage)`;
+}
+function moveMonth(n){calM+=n;if(calM<0){calM=11;calY--;}if(calM>11){calM=0;calY++;}renderCal();}
+
+function toMin(v){const[a,b]=(v||'0:0').split(':').map(Number);return a*60+b;}
+function toHHMM(m){const h=Math.floor(m/60),mm=m%60;return String(h).padStart(2,'0')+':'+String(mm).padStart(2,'0');}
+function computeSlots(from,to,pf,pt){
+  const s=toMin(from),e=toMin(to),ps=toMin(pf),pe=toMin(pt),dur=180;
+  const intervals=[];
+  if(pe>ps && ps>s && pe<e){intervals.push([s,ps]);intervals.push([pe,e]);}else{intervals.push([s,e]);}
+  let chips=[];
+  intervals.forEach(([a,b])=>{let cur=a;while(cur<b){let nxt=Math.min(cur+dur,b);chips.push(`${toHHMM(cur)} - ${toHHMM(nxt)}`);cur=nxt;}});
+  return chips;
+}
+function genSlots(){
+  const chips=computeSlots(document.getElementById('t_from').value,document.getElementById('t_to').value,document.getElementById('p_from').value,document.getElementById('p_to').value);
+  document.getElementById('slots').innerHTML=chips.map(c=>`<div class="slot">${c}</div>`).join('')||'<div class="slot" style="color:var(--mut)">—</div>';
+}
+function addPeriod(){
+  const hours={from:document.getElementById('t_from').value,to:document.getElementById('t_to').value,pf:document.getElementById('p_from').value,pt:document.getElementById('p_to').value};
+  if(mode==='rec'){
+    if(!daySel.size){alert('Sélectionne au moins un jour.');return;}
+    periods.push({type:'rec',days:[...daySel].sort((a,b)=>a-b),...hours});
+  }else{
+    const box=document.getElementById('rangebox');
+    if(!rs){box.style.color='var(--pink)';box.innerHTML='⚠ Sélectionne au moins une date sur le calendrier';return;}
+    periods.push({type:'dat',s:rs,e:re,...hours});
+    rs=null;re=null;renderCal();
+  }
+  renderRecap();
+}
+function removePeriod(i){periods.splice(i,1);renderRecap();}
+function renderRecap(){
+  const el=document.getElementById('periods');
+  document.getElementById('percnt').textContent=periods.length?periods.length+' disponibilité(s)':'';
+  if(!periods.length){el.innerHTML='<div class="emptyrec">Aucune disponibilité ajoutée pour l\'instant</div>';return;}
+  el.innerHTML=periods.map((p,i)=>{
+    const slots=computeSlots(p.from,p.to,p.pf,p.pt);
+    const tag=p.type==='rec'?'<span class="ptag rec">Récurrent</span>':'<span class="ptag dat">Dates précises</span>';
+    const label=p.type==='rec'?('Tous les '+p.days.map(d=>DAYS[d]).join(' · ')):(p.e?(fmt(p.s)+' → '+fmt(p.e)):('Le '+fmt(p.s)));
+    return `<div class="peritem"><div>${tag}<div class="pd">${label}</div><div class="ph">${p.from} - ${p.to} · pause ${p.pf}-${p.pt}</div><div class="pchips">${slots.map(s=>`<span class="pc">${s}</span>`).join('')}</div></div><div class="del" onclick="removePeriod(${i})"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div></div>`;
+  }).join('');
+}
+function openModal(){document.getElementById('overlay').style.display='flex';document.getElementById('reopen').style.display='none';}
+function closeModal(){document.getElementById('overlay').style.display='none';document.getElementById('reopen').style.display='block';}
+
+renderDays();renderCal();genSlots();renderRecap();
+</script>
+</body></html>
